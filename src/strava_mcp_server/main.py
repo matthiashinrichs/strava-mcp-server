@@ -1,0 +1,59 @@
+import os
+import sys
+
+from dotenv import load_dotenv
+from mcp.server.fastmcp import FastMCP
+
+from strava_mcp_server.strava_client import StravaClient
+from strava_mcp_server.tools import register_tools
+
+load_dotenv()
+
+
+def validate_credentials() -> None:
+    """Validates that all required Strava credentials are present. Exits on failure."""
+    required = {
+        "STRAVA_CLIENT_ID": os.getenv("STRAVA_CLIENT_ID"),
+        "STRAVA_CLIENT_SECRET": os.getenv("STRAVA_CLIENT_SECRET"),
+        "STRAVA_REFRESH_TOKEN": os.getenv("STRAVA_REFRESH_TOKEN"),
+    }
+    missing = [k for k, v in required.items() if not v]
+    if missing:
+        print("❌ Startup aborted: Missing required environment variables:")
+        for key in missing:
+            print(f"   - {key}")
+        print("\nCopy .env.example to .env and fill in your Strava API credentials.")
+        sys.exit(1)
+
+
+def main() -> None:
+    """Entry point for the strava-mcp console script."""
+    load_dotenv()
+    validate_credentials()
+
+    host = os.getenv("HOST", "0.0.0.0")
+    port = int(os.getenv("PORT", 8000))
+
+    strava = StravaClient()
+
+    mcp = FastMCP(
+        "Strava MCP Server",
+        host=host,
+        port=port,
+        streamable_http_path="/mcp",
+        stateless_http=True,
+    )
+    mcp._mcp_server.version = "0.1.0"
+
+    register_tools(mcp, strava)
+
+    print(f"🚀 Starting Strava MCP Server on http://{host}:{port}")
+    print(f"   MCP endpoint: http://{host}:{port}/mcp  (Streamable HTTP)")
+    try:
+        mcp.run(transport="streamable-http")
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()
