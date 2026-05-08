@@ -1,0 +1,28 @@
+# Git and environments
+.git
+.gitignore
+.venv
+venv
+env
+
+# Python caches
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Local environments and secrets
+.env
+.env.*
+
+# Linting and testing
+.ruff_cache
+.pytest_cache
+tests/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+scratch/
