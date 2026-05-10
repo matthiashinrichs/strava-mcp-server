@@ -27,7 +27,7 @@ def validate_credentials() -> None:
         
     if not os.getenv("STRAVA_REFRESH_TOKEN"):
         print("ℹ️ No STRAVA_REFRESH_TOKEN found. Server starting in unauthenticated mode.")
-        print("   Use the 'get_new_oauth_token' tool via MCP to authenticate.")
+        print("   Run 'uv run auth' on your local machine to authenticate.")
 
 
 def main() -> None:
@@ -56,12 +56,20 @@ def main() -> None:
 
     register_tools(mcp, strava)
 
-    print(f"🚀 Starting Strava MCP Server on http://{host}:{port}")
-    print(f"   MCP endpoint: http://{host}:{port}/mcp  (Streamable HTTP)")
-    try:
-        mcp.run(transport="streamable-http")
-    except KeyboardInterrupt:
-        pass
+    # Check transport mode from environment (Default to stdio for local dev)
+    transport = os.getenv("MCP_TRANSPORT", "stdio")
+
+    if transport == "http":
+        # Run in Streamable HTTP mode (standard for Docker, K8s and OpenWebUI)
+        print(f"🚀 Starting Strava MCP Server on http://{host}:{port}")
+        print(f"   MCP endpoint: http://{host}:{port}/mcp  (Streamable HTTP)")
+        try:
+            mcp.run(transport="streamable-http")
+        except KeyboardInterrupt:
+            pass
+    else:
+        # Run in STDIO mode (default for local testing and Claude Desktop)
+        mcp.run(transport="stdio")
 
 
 if __name__ == "__main__":
