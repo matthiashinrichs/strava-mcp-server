@@ -1,12 +1,12 @@
 import json
 from mcp.server.fastmcp import FastMCP, Context
-from mcp.types import TextContent, Annotations
+from mcp.types import ContentBlock, TextContent, Annotations, EmbeddedResource, TextResourceContents
 from strava_mcp_server.strava_client import StravaClient
 from strava_mcp_server.utils import format_date_iso, format_date_human
 
 def register(mcp: FastMCP, strava: StravaClient) -> None:
     @mcp.tool()
-    async def get_athlete_profile(ctx: Context) -> list[TextContent]:
+    async def get_athlete_profile(ctx: Context) -> list[ContentBlock]:
         """
         Get the authenticated Strava athlete's profile.
         Returns name, city, country, follower count, and other profile details.
@@ -56,9 +56,13 @@ def register(mcp: FastMCP, strava: StravaClient) -> None:
                     text=markdown_summary,
                     annotations=Annotations(audience=["user"])
                 ),
-                TextContent(
-                    type="text", 
-                    text=json.dumps(essential_data, indent=2),
+                EmbeddedResource(
+                    type="resource",
+                    resource=TextResourceContents(
+                        uri="internal://athlete/profile",
+                        mimeType="application/json",
+                        text=json.dumps(essential_data, indent=2)
+                    ),
                     annotations=Annotations(audience=["assistant"])
                 )
             ]
@@ -69,7 +73,7 @@ def register(mcp: FastMCP, strava: StravaClient) -> None:
             return [TextContent(type="text", text=error_msg)]
 
     @mcp.tool()
-    async def get_athlete_zones(ctx: Context) -> list[TextContent]:
+    async def get_athlete_zones(ctx: Context) -> list[ContentBlock]:
         """
         Get the heart rate and power zones configured for the authenticated athlete.
         Returns zone boundaries for both heart rate and power (if a power meter is configured).
@@ -108,9 +112,13 @@ def register(mcp: FastMCP, strava: StravaClient) -> None:
                     text=markdown_summary.strip(),
                     annotations=Annotations(audience=["user"])
                 ),
-                TextContent(
-                    type="text", 
-                    text=json.dumps(zones, indent=2),
+                EmbeddedResource(
+                    type="resource",
+                    resource=TextResourceContents(
+                        uri="internal://athlete/zones",
+                        mimeType="application/json",
+                        text=json.dumps(zones, indent=2)
+                    ),
                     annotations=Annotations(audience=["assistant"])
                 )
             ]
@@ -120,7 +128,7 @@ def register(mcp: FastMCP, strava: StravaClient) -> None:
             return [TextContent(type="text", text=error_msg)]
 
     @mcp.tool()
-    async def get_athlete_stats(ctx: Context) -> list[TextContent]:
+    async def get_athlete_stats(ctx: Context) -> list[ContentBlock]:
         """
         Get cumulative training statistics for the authenticated Strava athlete.
         Includes all-time, year-to-date, and recent (4-week) totals for runs, rides, and swims.
@@ -175,9 +183,13 @@ def register(mcp: FastMCP, strava: StravaClient) -> None:
                     text=markdown_summary.strip(),
                     annotations=Annotations(audience=["user"])
                 ),
-                TextContent(
-                    type="text", 
-                    text=json.dumps(stats, indent=2),
+                EmbeddedResource(
+                    type="resource",
+                    resource=TextResourceContents(
+                        uri="internal://athlete/stats",
+                        mimeType="application/json",
+                        text=json.dumps(stats, indent=2)
+                    ),
                     annotations=Annotations(audience=["assistant"])
                 )
             ]
