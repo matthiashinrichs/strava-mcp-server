@@ -7,12 +7,17 @@ from strava_mcp_server.strava_client import StravaClient
 def _resource(uri: str, data) -> EmbeddedResource:
     return EmbeddedResource(
         type="resource",
-        resource=TextResourceContents(uri=uri, mimeType="application/json", text=json.dumps(data, indent=2)),
+        resource=TextResourceContents(
+            uri=uri, mimeType="application/json", text=json.dumps(data, indent=2)
+        ),
         annotations=Annotations(audience=["assistant"]),
     )
 
+
 def _user_text(text: str) -> TextContent:
-    return TextContent(type="text", text=text, annotations=Annotations(audience=["user"]))
+    return TextContent(
+        type="text", text=text, annotations=Annotations(audience=["user"])
+    )
 
 
 def register(mcp: FastMCP, strava: StravaClient) -> None:
@@ -43,22 +48,25 @@ def register(mcp: FastMCP, strava: StravaClient) -> None:
                 "country": s.get("country"),
             }
             loc = ", ".join(filter(None, [data["city"], data["country"]])) or "N/A"
-            md = f"""### 📍 Segment: {data['name']}
+            md = f"""### 📍 Segment: {data["name"]}
 | Feld | Wert |
 |------|------|
-| Sport | {data['activity_type']} |
-| Distanz | {data['distance']} |
-| Ø Steigung | {data['average_grade']} |
-| Max Steigung | {data['maximum_grade']} |
-| Höhe (hoch) | {data['elevation_high']} |
-| Höhe (tief) | {data['elevation_low']} |
-| Höhenmeter | {data['total_elevation_gain']} |
-| Versuche | {data['effort_count']} |
-| Athleten | {data['athlete_count']} |
-| KOM/QOM | {data['kom'] or 'N/A'} |
+| Sport | {data["activity_type"]} |
+| Distanz | {data["distance"]} |
+| Ø Steigung | {data["average_grade"]} |
+| Max Steigung | {data["maximum_grade"]} |
+| Höhe (hoch) | {data["elevation_high"]} |
+| Höhe (tief) | {data["elevation_low"]} |
+| Höhenmeter | {data["total_elevation_gain"]} |
+| Versuche | {data["effort_count"]} |
+| Athleten | {data["athlete_count"]} |
+| KOM/QOM | {data["kom"] or "N/A"} |
 | Ort | {loc} |
-| Favorit | {'⭐ Ja' if data['starred'] else 'Nein'} |"""
-            return [_user_text(md.strip()), _resource(f"internal://segments/{segment_id}", data)]
+| Favorit | {"⭐ Ja" if data["starred"] else "Nein"} |"""
+            return [
+                _user_text(md.strip()),
+                _resource(f"internal://segments/{segment_id}", data),
+            ]
         except Exception as e:
             return [TextContent(type="text", text=f"Error fetching segment: {str(e)}")]
 
@@ -90,9 +98,16 @@ def register(mcp: FastMCP, strava: StravaClient) -> None:
                 md += "|------|-------|---------|------------|----------|\n"
                 for s in data:
                     md += f"| {s['name']} | {s['activity_type']} | {s['distance']} | {s['average_grade']} | {s['effort_count']} |\n"
-            return [_user_text(md.strip()), _resource("internal://segments/starred", data)]
+            return [
+                _user_text(md.strip()),
+                _resource("internal://segments/starred", data),
+            ]
         except Exception as e:
-            return [TextContent(type="text", text=f"Error fetching starred segments: {str(e)}")]
+            return [
+                TextContent(
+                    type="text", text=f"Error fetching starred segments: {str(e)}"
+                )
+            ]
 
     @mcp.tool()
     async def explore_segments(
@@ -127,9 +142,14 @@ def register(mcp: FastMCP, strava: StravaClient) -> None:
                 md += "|------|---------|------------|-----------|----------|\n"
                 for s in data:
                     md += f"| {s['name']} | {s['distance']} | {s['average_grade']} | {s['elevation_difference']} | {s['climb_category']} |\n"
-            return [_user_text(md.strip()), _resource("internal://segments/explore", data)]
+            return [
+                _user_text(md.strip()),
+                _resource("internal://segments/explore", data),
+            ]
         except Exception as e:
-            return [TextContent(type="text", text=f"Error exploring segments: {str(e)}")]
+            return [
+                TextContent(type="text", text=f"Error exploring segments: {str(e)}")
+            ]
 
     @mcp.tool()
     async def get_segment_streams(

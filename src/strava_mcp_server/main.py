@@ -24,9 +24,11 @@ def validate_credentials() -> None:
             print(f"   - {key}")
         print("\nCopy .env.example to .env and fill in your Strava API credentials.")
         sys.exit(1)
-        
+
     if not os.getenv("STRAVA_REFRESH_TOKEN"):
-        print("ℹ️ No STRAVA_REFRESH_TOKEN found. Server starting in unauthenticated mode.")
+        print(
+            "ℹ️ No STRAVA_REFRESH_TOKEN found. Server starting in unauthenticated mode."
+        )
         print("   Run 'uv run auth' on your local machine to authenticate.")
 
 
@@ -54,7 +56,7 @@ def main() -> None:
         streamable_http_path="/mcp",
         stateless_http=True,
     )
-    
+
     try:
         mcp._mcp_server.version = importlib.metadata.version("strava-mcp-server")
     except importlib.metadata.PackageNotFoundError:

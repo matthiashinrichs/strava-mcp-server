@@ -3,6 +3,7 @@ MCP Tool definitions for the Strava MCP Server.
 
 Register all tools by calling register_tools(mcp, strava).
 """
+
 from mcp.server.fastmcp import FastMCP
 from strava_mcp_server.strava_client import StravaClient
 
@@ -14,6 +15,7 @@ from . import segments
 from . import segment_efforts
 from . import gear
 from . import prompts
+
 
 def register_tools(mcp: FastMCP, strava: StravaClient) -> None:
     """Register all available tools and prompts."""

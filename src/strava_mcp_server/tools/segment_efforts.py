@@ -8,12 +8,17 @@ from strava_mcp_server.utils import format_date_iso, format_date_human
 def _resource(uri: str, data) -> EmbeddedResource:
     return EmbeddedResource(
         type="resource",
-        resource=TextResourceContents(uri=uri, mimeType="application/json", text=json.dumps(data, indent=2)),
+        resource=TextResourceContents(
+            uri=uri, mimeType="application/json", text=json.dumps(data, indent=2)
+        ),
         annotations=Annotations(audience=["assistant"]),
     )
 
+
 def _user_text(text: str) -> TextContent:
-    return TextContent(type="text", text=text, annotations=Annotations(audience=["user"]))
+    return TextContent(
+        type="text", text=text, annotations=Annotations(audience=["user"])
+    )
 
 
 def register(mcp: FastMCP, strava: StravaClient) -> None:
@@ -43,21 +48,32 @@ def register(mcp: FastMCP, strava: StravaClient) -> None:
             pr = f"#{data['pr_rank']}" if data["pr_rank"] else "N/A"
             kom = f"#{data['kom_rank']}" if data["kom_rank"] else "N/A"
             w = f"{data['average_watts']:.0f} W" if data["average_watts"] else "N/A"
-            hr = f"{data['average_heartrate']:.0f} bpm" if data["average_heartrate"] else "N/A"
-            md = f"""### 🏅 Segment-Effort: {data['name']}
+            hr = (
+                f"{data['average_heartrate']:.0f} bpm"
+                if data["average_heartrate"]
+                else "N/A"
+            )
+            md = f"""### 🏅 Segment-Effort: {data["name"]}
 | Feld | Wert |
 |------|------|
-| Datum | {format_date_human(data['start_date'])} |
-| Distanz | {data['distance']} |
-| Zeit (gesamt) | {data['elapsed_time']} |
-| Fahrzeit | {data['moving_time']} |
+| Datum | {format_date_human(data["start_date"])} |
+| Distanz | {data["distance"]} |
+| Zeit (gesamt) | {data["elapsed_time"]} |
+| Fahrzeit | {data["moving_time"]} |
 | Ø Leistung | {w} |
 | Ø Herzfrequenz | {hr} |
 | PR-Rang | {pr} |
 | KOM-Rang | {kom} |"""
-            return [_user_text(md.strip()), _resource(f"internal://segment_efforts/{effort_id}", data)]
+            return [
+                _user_text(md.strip()),
+                _resource(f"internal://segment_efforts/{effort_id}", data),
+            ]
         except Exception as e:
-            return [TextContent(type="text", text=f"Error fetching segment effort: {str(e)}")]
+            return [
+                TextContent(
+                    type="text", text=f"Error fetching segment effort: {str(e)}"
+                )
+            ]
 
     @mcp.tool()
     async def list_segment_efforts(
@@ -101,9 +117,16 @@ def register(mcp: FastMCP, strava: StravaClient) -> None:
                 for effort in data:
                     pr = f"#{effort['pr_rank']}" if effort["pr_rank"] else "-"
                     md += f"| {format_date_human(effort['start_date'])} | {effort['elapsed_time']} | {effort['moving_time']} | {pr} |\n"
-            return [_user_text(md.strip()), _resource(f"internal://segments/{segment_id}/efforts", data)]
+            return [
+                _user_text(md.strip()),
+                _resource(f"internal://segments/{segment_id}/efforts", data),
+            ]
         except Exception as e:
-            return [TextContent(type="text", text=f"Error fetching segment efforts: {str(e)}")]
+            return [
+                TextContent(
+                    type="text", text=f"Error fetching segment efforts: {str(e)}"
+                )
+            ]
 
     @mcp.tool()
     async def get_segment_effort_streams(

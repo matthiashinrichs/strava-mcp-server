@@ -1,6 +1,7 @@
 from mcp.server.fastmcp import FastMCP
 from strava_mcp_server.strava_client import StravaClient
 
+
 def register(mcp: FastMCP, strava: StravaClient) -> None:
     @mcp.prompt()
     def analyze_activity(activity_id: str) -> str:
@@ -30,8 +31,11 @@ def register(mcp: FastMCP, strava: StravaClient) -> None:
         Fetches recent activities and athlete stats to produce a summary report.
         """
         from datetime import datetime, timedelta, timezone
-        after_dt = (datetime.now(timezone.utc) - timedelta(weeks=weeks)).replace(hour=0, minute=0, second=0, microsecond=0)
-        after_iso = after_dt.isoformat().replace('+00:00', 'Z')
+
+        after_dt = (datetime.now(timezone.utc) - timedelta(weeks=weeks)).replace(
+            hour=0, minute=0, second=0, microsecond=0
+        )
+        after_iso = after_dt.isoformat().replace("+00:00", "Z")
         return (
             f"Please summarize my Strava training for the last {weeks} weeks.\n\n"
             f"Use list_activities with after='{after_iso}' (ISO 8601) "

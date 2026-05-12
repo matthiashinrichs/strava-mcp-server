@@ -7,12 +7,17 @@ from strava_mcp_server.strava_client import StravaClient
 def _resource(uri: str, data) -> EmbeddedResource:
     return EmbeddedResource(
         type="resource",
-        resource=TextResourceContents(uri=uri, mimeType="application/json", text=json.dumps(data, indent=2)),
+        resource=TextResourceContents(
+            uri=uri, mimeType="application/json", text=json.dumps(data, indent=2)
+        ),
         annotations=Annotations(audience=["assistant"]),
     )
 
+
 def _user_text(text: str) -> TextContent:
-    return TextContent(type="text", text=text, annotations=Annotations(audience=["user"]))
+    return TextContent(
+        type="text", text=text, annotations=Annotations(audience=["user"])
+    )
 
 
 def register(mcp: FastMCP, strava: StravaClient) -> None:
@@ -38,18 +43,24 @@ def register(mcp: FastMCP, strava: StravaClient) -> None:
                 "primary": g.get("primary", False),
                 "retired": g.get("retired", False),
             }
-            brand_model = " ".join(filter(None, [data["brand_name"], data["model_name"]])) or "N/A"
-            md = f"""### 🚲 Ausrüstung: {data['name'] or gear_id}
+            brand_model = (
+                " ".join(filter(None, [data["brand_name"], data["model_name"]]))
+                or "N/A"
+            )
+            md = f"""### 🚲 Ausrüstung: {data["name"] or gear_id}
 | Feld | Wert |
 |------|------|
 | Marke / Modell | {brand_model} |
-| Spitzname | {data['nickname'] or 'N/A'} |
-| Typ | {data['type'] or 'N/A'} |
-| Gesamt-Distanz | {data['distance']} |
-| Primär | {'✅ Ja' if data['primary'] else 'Nein'} |
-| Im Ruhestand | {'🛑 Ja' if data['retired'] else 'Nein'} |"""
+| Spitzname | {data["nickname"] or "N/A"} |
+| Typ | {data["type"] or "N/A"} |
+| Gesamt-Distanz | {data["distance"]} |
+| Primär | {"✅ Ja" if data["primary"] else "Nein"} |
+| Im Ruhestand | {"🛑 Ja" if data["retired"] else "Nein"} |"""
             if data["description"]:
                 md += f"\n\n_{data['description']}_"
-            return [_user_text(md.strip()), _resource(f"internal://gear/{gear_id}", data)]
+            return [
+                _user_text(md.strip()),
+                _resource(f"internal://gear/{gear_id}", data),
+            ]
         except Exception as e:
             return [TextContent(type="text", text=f"Error fetching gear: {str(e)}")]
