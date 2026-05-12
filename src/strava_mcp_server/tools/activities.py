@@ -1,6 +1,6 @@
 import json
 from mcp.server.fastmcp import FastMCP, Context
-from mcp.types import ContentBlock, TextContent, Annotations, EmbeddedResource, TextResourceContents
+from mcp.types import TextContent, Annotations, EmbeddedResource, TextResourceContents
 from strava_mcp_server.strava_client import StravaClient
 from strava_mcp_server.utils import parse_iso_to_unix, format_date_iso, format_date_human
 
