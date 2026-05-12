@@ -29,11 +29,12 @@ def register(mcp: FastMCP, strava: StravaClient) -> None:
         :param weeks: Number of weeks to cover (default 4).
         Fetches recent activities and athlete stats to produce a summary report.
         """
-        import time
-        after_ts = int(time.time()) - weeks * 7 * 24 * 3600
+        from datetime import datetime, timedelta, timezone
+        after_dt = (datetime.now(timezone.utc) - timedelta(weeks=weeks)).replace(hour=0, minute=0, second=0, microsecond=0)
+        after_iso = after_dt.isoformat().replace('+00:00', 'Z')
         return (
             f"Please summarize my Strava training for the last {weeks} weeks.\n\n"
-            f"Use list_activities with after={after_ts} (Unix timestamp = {weeks} weeks ago) "
+            f"Use list_activities with after='{after_iso}' (ISO 8601) "
             "and a high limit to fetch all recent activities. "
             "Also read the get_athlete_stats tool for overall totals.\n\n"
             "Structure the report as follows:\n"
