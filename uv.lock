@@ -893,7 +893,7 @@ wheels = [
 ]
 
 [[package]]
-name = "strava-mcp-server"
+name = "strava-mcp-server-hnrx"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
