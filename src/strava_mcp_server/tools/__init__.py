@@ -15,6 +15,7 @@ from . import segments
 from . import segment_efforts
 from . import gear
 from . import prompts
+from . import server_info
 
 
 def register_tools(mcp: FastMCP, strava: StravaClient) -> None:
@@ -27,3 +28,4 @@ def register_tools(mcp: FastMCP, strava: StravaClient) -> None:
     segment_efforts.register(mcp, strava)
     gear.register(mcp, strava)
     prompts.register(mcp, strava)
+    server_info.register(mcp, strava)

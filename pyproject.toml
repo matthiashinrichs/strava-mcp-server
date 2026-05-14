@@ -33,7 +33,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://git.hnrx.net/hnrx/strava-mcp-server"
+Homepage = "https://strava-mcp.web.s3.hnrx.net"
 Repository = "https://git.hnrx.net/hnrx/strava-mcp-server"
 "Bug Tracker" = "https://git.hnrx.net/hnrx/strava-mcp-server/issues"
 

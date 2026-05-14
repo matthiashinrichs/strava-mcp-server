@@ -58,7 +58,7 @@ def main() -> None:
     )
 
     try:
-        mcp._mcp_server.version = importlib.metadata.version("strava-mcp-server")
+        mcp._mcp_server.version = importlib.metadata.version("strava-mcp-server-hnrx")
     except importlib.metadata.PackageNotFoundError:
         mcp._mcp_server.version = "dev"
 
