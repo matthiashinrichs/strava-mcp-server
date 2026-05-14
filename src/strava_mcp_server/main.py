@@ -5,10 +5,15 @@ import sys
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
 
+from strava_mcp_server.config import get_config_file
 from strava_mcp_server.strava_client import StravaClient
 from strava_mcp_server.tools import register_tools
 
-load_dotenv()
+# Load credentials: platform config dir first, then local .env (local overrides)
+load_dotenv(
+    get_config_file()
+)  # ~/Library/Application Support/strava-mcp-server/config.env
+load_dotenv(override=False)  # local .env overrides if present
 
 
 def validate_credentials() -> None:
